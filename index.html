@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zombie Rush — Last Song</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Zombie Rush first-person game"></canvas>
+    <section id="story" class="overlay visible" aria-live="polite">
+      <div class="story-card">
+        <p class="eyebrow">MVP RUSH // WEEK 4</p>
+        <h1 id="story-title">LAST SONG</h1>
+        <p id="story-copy"></p>
+        <button id="story-next">Continue</button>
+        <p class="story-hint">A short first-person stealth survival demo</p>
+      </div>
+    </section>
+    <section id="hud" class="hidden">
+      <div class="hud-top">
+        <div><span class="label">OBJECTIVE</span><strong id="objective">Get home quietly</strong></div>
+        <div class="timer"><span class="label">TIME</span><strong id="time">04:59</strong></div>
+      </div>
+      <div class="hud-bottom">
+        <div class="status-pill"><span id="status-dot"></span><span id="status">SILENT</span></div>
+        <div class="resource"><span class="label">AMMO</span><strong id="ammo">2</strong></div>
+        <div class="resource"><span class="label">BANDAGES</span><strong id="meds">1</strong></div>
+        <div class="resource"><span class="label">HEALTH</span><strong id="health">100</strong></div>
+      </div>
+      <div id="message" class="message"></div>
+      <div id="controls">WASD move · Shift sprint · E hide / interact · Click aim & shoot · Esc release mouse</div>
+    </section>
+    <section id="end" class="overlay hidden" aria-live="polite">
+      <div class="story-card end-card">
+        <p class="eyebrow" id="end-kicker">EVACUATION POINT</p>
+        <h1 id="end-title"></h1>
+        <p id="end-copy"></p>
+        <button id="restart">Play again</button>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

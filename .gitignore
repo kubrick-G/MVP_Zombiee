@@ -1,0 +1,30 @@
+# Unity-generated local state and player builds
+/ZombieRush_Unity/Library/
+/ZombieRush_Unity/Temp/
+/ZombieRush_Unity/Obj/
+/ZombieRush_Unity/Logs/
+/ZombieRush_Unity/UserSettings/
+/ZombieRush_Unity/MemoryCaptures/
+/ZombieRush_Unity/Recordings/
+/ZombieRush_Unity/Build*/
+/ZombieRush_Unity/SmokeCompile/
+/ZombieRush_Unity/.vs/
+/ZombieRush_Unity/.vscode/
+
+# Free Asset Store packages must be obtained through each developer's own account.
+/ZombieRush_Unity/Assets/nappin/
+/ZombieRush_Unity/Assets/nappin.meta
+/ZombieRush_Unity/Assets/Zombie/
+/ZombieRush_Unity/Assets/Zombie.meta
+/ZombieRush_Unity/Assets/ZombieMale_AAB/
+/ZombieRush_Unity/Assets/ZombieMale_AAB.meta
+/ZombieRush_Unity/Assets/Resources/HomeVisualConfig.asset
+/ZombieRush_Unity/Assets/Resources/HomeVisualConfig.asset.meta
+/ZombieRush_Unity/Assets/Resources/ZombieVisualConfig.asset
+/ZombieRush_Unity/Assets/Resources/ZombieVisualConfig.asset.meta
+
+# Local handoff, user-supplied reference, and machine-specific files
+/HANDOFF.md
+/References/
+.DS_Store
+Thumbs.db
