@@ -89,25 +89,27 @@ public class ZombieRushGame : MonoBehaviour
         bool previewKitchen = System.Array.IndexOf(launchArgs, "-home-preview-kitchen") >= 0;
         bool previewFridge = System.Array.IndexOf(launchArgs, "-home-preview-fridge") >= 0;
         bool previewRoof = System.Array.IndexOf(launchArgs, "-home-preview-roof") >= 0;
-        if (previewLiving || previewKitchen || previewFridge || previewRoof)
+        bool previewTown = System.Array.IndexOf(launchArgs, "-town-preview") >= 0;
+        if (previewLiving || previewKitchen || previewFridge || previewRoof || previewTown)
         {
             // Opt-in visual review of the furnished rooms, without a street traversal.
             BeginPlay();
             wakeTimer = 0f;
-            playerObject.transform.position = previewRoof ? new Vector3(69.8f, .02f, 32f) :
+            playerObject.transform.position = previewTown ? new Vector3(27f, .02f, 4.5f) :
+                previewRoof ? new Vector3(69.8f, .02f, 32f) :
                 previewFridge ? new Vector3(78.2f, .02f, 41.5f) :
                 previewKitchen ? new Vector3(80.15f, .02f, 42.1f) : new Vector3(77.5f, .02f, 39.2f);
             lastSafePlayerPosition = playerObject.transform.position;
             playerCamera.transform.localPosition = new Vector3(0f, 1.62f, 0f);
-            yaw = previewRoof ? 48f : previewFridge ? 106f : previewKitchen ? 145f : -90f;
-            pitch = previewRoof ? -12f : 0f;
+            yaw = previewTown ? 0f : previewRoof ? 48f : previewFridge ? 106f : previewKitchen ? 145f : -90f;
+            pitch = previewTown ? -9f : previewRoof ? -12f : 0f;
             playerObject.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             homeReached = true;
-            objectiveText = "Review the furnished home";
+            objectiveText = previewTown ? "Review the closed town houses" : "Review the furnished home";
             // Room lights are enough for review; the flashlight blows out the white fridge.
             Light previewFlashlight = playerCamera.GetComponent<Light>();
-            if (previewFlashlight != null) previewFlashlight.enabled = false;
+            if (previewFlashlight != null && !previewTown) previewFlashlight.enabled = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -157,6 +159,9 @@ public class ZombieRushGame : MonoBehaviour
         DecorCube("HomeInteriorCeiling", new Vector3(77.5f, 2.75f, 40.5f), new Vector3(8.8f, .08f, 8.8f), new Color(.76f, .75f, .71f));
         MakeCube("BedroomWallFront", new Vector3(75.7f, 1.25f, 40.15f), new Vector3(.16f, 2.5f, .9f), new Color(.46f, .42f, .37f));
         MakeCube("BedroomWallBack", new Vector3(75.7f, 1.25f, 43.65f), new Vector3(.16f, 2.5f, 2.7f), new Color(.46f, .42f, .37f));
+        // Close the direct sightline from the living room to the bed. The existing
+        // framed opening in BedroomWallFront/Back remains the bedroom entrance.
+        MakeCube("LivingBedroomPartition", new Vector3(74.35f, 1.35f, 40.6f), new Vector3(2.5f, 2.7f, .16f), new Color(.73f, .72f, .68f));
         MakeCube("KitchenWallFront", new Vector3(79.3f, 1.25f, 40.15f), new Vector3(.16f, 2.5f, .9f), new Color(.46f, .42f, .37f));
         MakeCube("KitchenWallBack", new Vector3(79.3f, 1.25f, 43.65f), new Vector3(.16f, 2.5f, 2.7f), new Color(.46f, .42f, .37f));
         MakeCube("LivingRoomSofa", new Vector3(74f, .45f, 38.3f), new Vector3(.75f, .9f, 1.65f), new Color(.27f, .32f, .31f));
@@ -323,8 +328,8 @@ public class ZombieRushGame : MonoBehaviour
         DecorCube("BedFrame", new Vector3(74.25f, .17f, 43.65f), new Vector3(1.86f, .28f, 2.12f), wood);
         DecorCube("BedBlanket", new Vector3(74.25f, .56f, 44.08f), new Vector3(1.68f, .13f, 1.05f), new Color(.34f, .4f, .4f));
         DecorCube("BedPillow", new Vector3(74.25f, .6f, 42.94f), new Vector3(1.4f, .13f, .43f), pale);
-        DecorCube("BedroomNightstand", new Vector3(74.85f, .4f, 40.1f), new Vector3(.62f, .8f, .48f), wood);
-        DecorCube("NightstandDrawer", new Vector3(74.85f, .48f, 39.83f), new Vector3(.48f, .24f, .035f), new Color(.36f, .27f, .2f));
+        DecorCube("BedroomNightstand", new Vector3(73.55f, .4f, 42.2f), new Vector3(.62f, .8f, .48f), wood);
+        DecorCube("NightstandDrawer", new Vector3(73.55f, .48f, 41.93f), new Vector3(.48f, .24f, .035f), new Color(.36f, .27f, .2f));
         DecorCube("BedroomCurtain", new Vector3(73.15f, 1.55f, 43.6f), new Vector3(.06f, 1.35f, .7f), new Color(.52f, .49f, .43f));
 
         // Kitchen: recognizable appliances and cabinet doors behind the scarf.
@@ -414,6 +419,9 @@ public class ZombieRushGame : MonoBehaviour
         CheckHomeProp("HomeBedModel", 73.2f, 75.55f, 42.3f, 44.9f);
         CheckHomeProp("HomeFridgeModel", 79.45f, 81.85f, 40.1f, 41.8f);
         if (transform.Find("HomeInteriorCeiling") == null) Debug.LogError("ZR_SMOKE FAIL home ceiling missing");
+        Transform partition = transform.Find("LivingBedroomPartition");
+        if (partition == null || partition.GetComponent<Collider>() == null)
+            Debug.LogError("ZR_SMOKE FAIL living/bedroom partition missing");
         Transform fridgeCollider = transform.Find("KitchenFridge");
         if (fridgeCollider == null || fridgeCollider.GetComponent<Collider>() == null)
             Debug.LogError("ZR_SMOKE FAIL fridge collision missing");
@@ -512,49 +520,124 @@ public class ZombieRushGame : MonoBehaviour
 
     private void BuildNeighborhoodBuilding(int x, int z)
     {
-        int variant = ((x / 12) * 3 + z / 12) % 5;
-        float height = new[] { 2.65f, 3.2f, 2.9f, 3.65f, 2.75f }[variant];
-        float width = new[] { 6.8f, 7.5f, 7.1f, 7.6f, 6.9f }[variant];
-        float setback = new[] { .35f, -.22f, .18f, -.12f, .42f }[variant];
-        float cx = x + 4f + (variant % 2 == 0 ? -.2f : .18f);
+        // Original closed shells inspired by the user's residential references:
+        // bungalows, brick Cape Cods, cottages and porch-front farmhouses.
+        // The photo files and their watermarks are never used as game textures.
+        int variant = ((x / 12) * 3 + z / 12) % 6;
+        float width = new[] { 7.1f, 7.45f, 6.95f, 7.55f, 7.25f, 6.9f }[variant];
+        float height = new[] { 2.65f, 3.05f, 2.85f, 3.25f, 2.65f, 2.95f }[variant];
+        float setback = new[] { .25f, -.14f, .38f, -.22f, .08f, .42f }[variant];
+        float cx = x + 4f + (variant % 2 == 0 ? -.16f : .14f);
         float cz = z + 4f + setback;
+        const float depth = 7.1f;
+        float front = cz - depth * .5f;
         Color wall = new[] {
-            new Color(.22f, .24f, .25f), new Color(.18f, .22f, .25f),
-            new Color(.3f, .27f, .24f), new Color(.19f, .23f, .22f),
-            new Color(.26f, .22f, .23f)
+            new Color(.7f, .68f, .6f), new Color(.48f, .32f, .26f),
+            new Color(.64f, .69f, .68f), new Color(.46f, .29f, .25f),
+            new Color(.67f, .72f, .65f), new Color(.72f, .69f, .62f)
         }[variant];
-        GameObject building = MakeCube(variant == 3 ? "BoardedCornerShop" : "AbandonedHouse", new Vector3(cx, height * .5f, cz), new Vector3(width, height, 7.1f), wall);
-        building.GetComponent<Renderer>().material.mainTexture = facadeTexture;
-        if (variant == 0 || variant == 2 || variant == 4)
+        Color trim = variant == 1 || variant == 3 ? new Color(.77f, .75f, .7f) : new Color(.79f, .81f, .78f);
+        Color roof = new[] {
+            new Color(.18f, .19f, .19f), new Color(.13f, .15f, .17f),
+            new Color(.13f, .16f, .2f), new Color(.17f, .18f, .2f),
+            new Color(.2f, .21f, .19f), new Color(.16f, .18f, .2f)
+        }[variant];
+        // One solid collider closes all sides. Doors and windows are visual only.
+        MakeCube("ClosedTownHouse", new Vector3(cx, height * .5f, cz), new Vector3(width, height, depth), wall);
+        DecorCube("TownHouseFoundation", new Vector3(cx, .14f, cz), new Vector3(width + .12f, .28f, depth + .1f), wall * .58f);
+        float pitch = variant == 2 || variant == 5 ? 25f : variant == 0 || variant == 4 ? 17f : 21f;
+        float rise = Mathf.Tan(pitch * Mathf.Deg2Rad) * width * .28f;
+        float roofY = height + rise * .5f + .08f;
+        RoofPanel("TownRoofLeft", new Vector3(cx - width * .25f, roofY, cz), new Vector3(width * .56f, .16f, depth + .55f), pitch, false, roof);
+        RoofPanel("TownRoofRight", new Vector3(cx + width * .25f, roofY, cz), new Vector3(width * .56f, .16f, depth + .55f), -pitch, false, roof);
+        GableFace("TownFrontGable", cx, front - .04f, width * .5f, height + .02f, height + rise + .08f, wall);
+        GableFace("TownRearGable", cx, cz + depth * .5f + .04f, width * .5f, height + .02f, height + rise + .08f, wall, true);
+        DecorCube("TownEave", new Vector3(cx, height + .03f, front - .24f), new Vector3(width + .25f, .12f, .18f), trim);
+
+        if (variant == 2 || variant == 4 || variant == 5)
+            for (float bx = cx - width * .5f + .47f; bx < cx + width * .5f - .25f; bx += .68f)
+                DecorCube("TownSidingBatten", new Vector3(bx, height * .52f, front - .045f), new Vector3(.04f, height * .86f, .035f), trim);
+        if (variant == 1 || variant == 3)
+            for (float by = .35f; by < height - .25f; by += .42f)
+                DecorCube("TownBrickCourse", new Vector3(cx, by, front - .05f), new Vector3(width, .03f, .035f), wall * .72f);
+
+        bool porch = variant != 2 && variant != 5;
+        if (porch)
         {
-            GameObject leftRoof = MakeCube("PitchedRoofLeft", new Vector3(cx - width * .23f, height + .45f, cz), new Vector3(width * .56f, .17f, 7.7f), new Color(.11f, .14f, .16f));
-            GameObject rightRoof = MakeCube("PitchedRoofRight", new Vector3(cx + width * .23f, height + .45f, cz), new Vector3(width * .56f, .17f, 7.7f), new Color(.1f, .13f, .15f));
-            leftRoof.transform.rotation = Quaternion.Euler(0f, 0f, 17f);
-            rightRoof.transform.rotation = Quaternion.Euler(0f, 0f, -17f);
+            float porchWidth = width * (variant == 0 ? .72f : .86f);
+            DecorCube("TownPorchDeck", new Vector3(cx, .12f, front - .48f), new Vector3(porchWidth, .24f, .84f), wall * .62f);
+            DecorCube("TownPorchCanopy", new Vector3(cx, 2.35f, front - .51f), new Vector3(porchWidth + .16f, .14f, 1.12f), roof);
+            for (int side = -1; side <= 1; side += 2)
+                DecorCube("TownPorchColumn", new Vector3(cx + side * porchWidth * .43f, 1.26f, front - .92f), new Vector3(.12f, 2.18f, .12f), trim);
         }
         else
-        {
-            MakeCube("FlatRoof", new Vector3(cx, height + .08f, cz), new Vector3(width + .35f, .18f, 7.5f), new Color(.1f, .13f, .15f));
-            MakeCube("RoofParapet", new Vector3(cx, height + .3f, cz - 3.55f), new Vector3(width + .35f, .44f, .13f), wall * .8f);
-        }
-        float front = cz - 3.6f;
-        MakeCube("FrontDoor", new Vector3(cx, .95f, front - .015f), new Vector3(.72f, 1.85f, .09f), new Color(.1f, .11f, .12f));
-        MakeCube("FrontStep", new Vector3(cx, .07f, front - .48f), new Vector3(1.25f, .14f, .75f), new Color(.3f, .31f, .3f));
+            DecorCube("TownDoorCanopy", new Vector3(cx, 2.3f, front - .42f), new Vector3(1.35f, .12f, .85f), roof);
+
+        float doorX = cx + (variant == 4 ? .32f : 0f);
+        MakeCube("SealedTownDoor", new Vector3(doorX, 1f, front - .08f), new Vector3(.78f, 2f, .12f), variant == 2 ? new Color(.25f, .2f, .18f) : new Color(.12f, .16f, .18f));
+        DecorCube("TownDoorHead", new Vector3(doorX, 2.04f, front - .13f), new Vector3(.94f, .09f, .12f), trim);
+        DecorCube("TownDoorKnob", new Vector3(doorX + .27f, 1.05f, front - .16f), new Vector3(.07f, .07f, .04f), new Color(.67f, .55f, .28f));
+        DecorCube("TownFrontStep", new Vector3(doorX, .07f, front - .98f), new Vector3(1.25f, .14f, .48f), wall * .63f);
+
         for (int side = -1; side <= 1; side += 2)
         {
-            float wx = cx + side * width * .3f;
-            bool lit = (variant + side + x / 12) % 4 == 0;
-            Color glass = lit ? new Color(.72f, .49f, .22f) : new Color(.055f, .09f, .13f);
-            MakeCube("Window", new Vector3(wx, 1.55f, front - .015f), new Vector3(.8f, .7f, .09f), glass);
-            if (!lit && variant % 2 == 0)
-                MakeCube("BoardedWindow", new Vector3(wx, 1.55f, front - .08f), new Vector3(.9f, .1f, .1f), new Color(.31f, .23f, .15f)).transform.rotation = Quaternion.Euler(0f, 0f, side * 22f);
+            float wx = cx + side * width * .31f;
+            bool lit = (variant + side + x / 12) % 5 == 0;
+            TownFrontWindow(wx, 1.48f, front, variant == 0 ? .92f : .8f, 1.08f, trim, lit, variant == 2 || variant == 4 || variant == 5);
+            TownSideWindow(cx + side * (width * .5f + .025f), cz + .55f, 1.45f, side, trim, lit);
+            TownRearWindow(cx + side * width * .27f, cz + depth * .5f, 1.5f, trim, lit);
         }
-        if (variant == 3)
-            MakeCube("ShopAwning", new Vector3(cx, 2.1f, front - .5f), new Vector3(width * .85f, .13f, .9f), new Color(.28f, .18f, .17f));
-        if (variant == 1 || variant == 4)
-            MakeCube("YardFence", new Vector3(cx + width * .4f, .46f, front - 1f), new Vector3(.08f, .92f, 2f), new Color(.28f, .26f, .21f));
+        if (variant == 1 || variant == 2 || variant == 3 || variant == 5)
+            for (int side = -1; side <= 1; side += 2)
+                TownDormer(cx + side * width * .22f, height, front + 1.05f, wall, trim, roof);
+        if (variant == 0 || variant == 4)
+            for (int side = -1; side <= 1; side += 2)
+                DecorCube("TownLowHedge", new Vector3(cx + side * width * .32f, .35f, front - .35f), new Vector3(width * .25f, .55f, .35f), new Color(.14f, .22f, .17f));
+        if (variant == 2 || variant == 5)
+            DecorCube("TownChimney", new Vector3(cx + width * .24f, height + rise * .7f, cz + 1.2f), new Vector3(.42f, 1.1f, .46f), wall * .62f);
         for (int czCell = z; czCell < z + 8; czCell++)
             for (int cxCell = x; cxCell < x + 8; cxCell++) map[new Vector2Int(cxCell, czCell)] = '1';
+    }
+
+    private void TownFrontWindow(float x, float y, float front, float width, float height, Color trim, bool lit, bool shutters)
+    {
+        Color glass = lit ? new Color(.48f, .34f, .19f) : new Color(.055f, .095f, .12f);
+        DecorCube("TownFrontWindow", new Vector3(x, y, front - .09f), new Vector3(width, height, .06f), glass);
+        DecorCube("TownWindowHead", new Vector3(x, y + height * .5f, front - .13f), new Vector3(width + .18f, .08f, .1f), trim);
+        DecorCube("TownWindowSill", new Vector3(x, y - height * .5f, front - .13f), new Vector3(width + .18f, .1f, .15f), trim);
+        DecorCube("TownWindowMullion", new Vector3(x, y, front - .13f), new Vector3(.045f, height, .04f), trim);
+        if (!shutters) return;
+        Color shutter = new Color(.13f, .17f, .18f);
+        for (int side = -1; side <= 1; side += 2)
+            DecorCube("TownShutter", new Vector3(x + side * (width * .5f + .17f), y, front - .12f), new Vector3(.22f, height + .1f, .055f), shutter);
+    }
+
+    private void TownSideWindow(float x, float z, float y, int outward, Color trim, bool lit)
+    {
+        Color glass = lit ? new Color(.48f, .34f, .19f) : new Color(.055f, .095f, .12f);
+        DecorCube("TownSideGlass", new Vector3(x, y, z), new Vector3(.055f, .98f, .78f), glass);
+        DecorCube("TownSideWindowHead", new Vector3(x + outward * .035f, y + .5f, z), new Vector3(.09f, .08f, .94f), trim);
+        DecorCube("TownSideWindowSill", new Vector3(x + outward * .035f, y - .5f, z), new Vector3(.1f, .09f, .96f), trim);
+        DecorCube("TownSideMullion", new Vector3(x, y, z), new Vector3(.065f, .98f, .04f), trim);
+    }
+
+    private void TownRearWindow(float x, float back, float y, Color trim, bool lit)
+    {
+        Color glass = lit ? new Color(.45f, .31f, .17f) : new Color(.055f, .095f, .12f);
+        DecorCube("TownRearGlass", new Vector3(x, y, back + .05f), new Vector3(.78f, 1f, .055f), glass);
+        DecorCube("TownRearWindowHead", new Vector3(x, y + .52f, back + .1f), new Vector3(.92f, .08f, .1f), trim);
+        DecorCube("TownRearWindowSill", new Vector3(x, y - .52f, back + .1f), new Vector3(.94f, .09f, .12f), trim);
+        DecorCube("TownRearMullion", new Vector3(x, y, back + .1f), new Vector3(.045f, 1f, .045f), trim);
+    }
+
+    private void TownDormer(float x, float houseHeight, float front, Color wall, Color trim, Color roof)
+    {
+        float baseY = houseHeight + .63f;
+        DecorCube("TownDormerBody", new Vector3(x, baseY + .39f, front + .3f), new Vector3(.82f, .78f, .7f), wall);
+        TownFrontWindow(x, baseY + .42f, front - .07f, .42f, .48f, trim, false, false);
+        RoofPanel("TownDormerRoofLeft", new Vector3(x - .23f, baseY + .87f, front + .3f), new Vector3(.58f, .08f, .85f), 27f, false, roof);
+        RoofPanel("TownDormerRoofRight", new Vector3(x + .23f, baseY + .87f, front + .3f), new Vector3(.58f, .08f, .85f), -27f, false, roof);
+        GableFace("TownDormerGable", x, front - .07f, .43f, baseY + .77f, baseY + 1.05f, wall);
     }
 
     private void BuildStreetDetails()
@@ -629,15 +712,27 @@ public class ZombieRushGame : MonoBehaviour
             float cx = x + Mathf.Min(8, WorldWidth - x) * .5f;
             float northHeight = 4.2f + (x / 8 % 4) * .65f;
             float southHeight = 4.6f + ((x / 8 + 2) % 4) * .55f;
-            MakeCube("NorthPerimeterBuilding", new Vector3(cx, northHeight * .5f, -1.2f), new Vector3(span, northHeight, 2.8f), walls[x / 8 % 4]).GetComponent<Renderer>().material.mainTexture = facadeTexture;
-            MakeCube("SouthPerimeterBuilding", new Vector3(cx, southHeight * .5f, WorldDepth + 1.2f), new Vector3(span, southHeight, 2.8f), walls[(x / 8 + 1) % 4]).GetComponent<Renderer>().material.mainTexture = facadeTexture;
-            MakeCube("PerimeterRoof", new Vector3(cx, northHeight + .06f, -1.2f), new Vector3(span + .15f, .12f, 3f), new Color(.08f, .11f, .14f));
-            MakeCube("PerimeterRoof", new Vector3(cx, southHeight + .06f, WorldDepth + 1.2f), new Vector3(span + .15f, .12f, 3f), new Color(.08f, .11f, .14f));
+            Color northWall = new Color(.42f, .43f, .39f) + walls[x / 8 % 4] * .28f;
+            Color southWall = new Color(.43f, .41f, .37f) + walls[(x / 8 + 1) % 4] * .28f;
+            MakeCube("NorthPerimeterBuilding", new Vector3(cx, northHeight * .5f, -1.2f), new Vector3(span, northHeight, 2.8f), northWall);
+            MakeCube("SouthPerimeterBuilding", new Vector3(cx, southHeight * .5f, WorldDepth + 1.2f), new Vector3(span, southHeight, 2.8f), southWall);
+            Color roofColor = x / 8 % 3 == 0 ? new Color(.15f, .16f, .17f) : new Color(.21f, .19f, .18f);
+            float roofPitch = x / 8 % 2 == 0 ? 22f : 17f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                RoofPanel("NorthResidentialRoof", new Vector3(cx + side * span * .25f, northHeight + .5f, -1.2f), new Vector3(span * .57f, .13f, 3.3f), -side * roofPitch, false, roofColor);
+                RoofPanel("SouthResidentialRoof", new Vector3(cx + side * span * .25f, southHeight + .5f, WorldDepth + 1.2f), new Vector3(span * .57f, .13f, 3.3f), -side * roofPitch, false, roofColor);
+            }
+            GableFace("NorthResidentialGable", cx, .22f, span * .5f, northHeight, northHeight + 1.05f, northWall, true);
+            GableFace("SouthResidentialGable", cx, WorldDepth - .22f, span * .5f, southHeight, southHeight + 1.05f, southWall);
+            Color boundaryTrim = new Color(.73f, .73f, .68f);
+            DecorCube("NorthEave", new Vector3(cx, northHeight, .24f), new Vector3(span + .08f, .11f, .13f), boundaryTrim);
+            DecorCube("SouthEave", new Vector3(cx, southHeight, WorldDepth - .24f), new Vector3(span + .08f, .11f, .13f), boundaryTrim);
             for (int side = -1; side <= 1; side += 2)
             {
                 float wx = cx + side * span * .26f;
-                MakeCube("DarkWindow", new Vector3(wx, 2.2f, .24f), new Vector3(.85f, 1.1f, .08f), new Color(.05f, .09f, .13f));
-                MakeCube("DarkWindow", new Vector3(wx, 2.2f, WorldDepth - .24f), new Vector3(.85f, 1.1f, .08f), new Color(.06f, .1f, .13f));
+                TownFrontWindow(wx, 2.2f, .22f, .85f, 1.1f, boundaryTrim, false, x / 8 % 3 == 0);
+                TownRearWindow(wx, WorldDepth - .22f, 2.2f, boundaryTrim, x / 8 % 6 == 0);
             }
         }
         for (int z = 0; z < WorldDepth; z += 8)
@@ -814,6 +909,9 @@ public class ZombieRushGame : MonoBehaviour
                     if (playerObject.transform.position.x > WorldWidth - .3f) { Debug.LogError("ZR_SMOKE FAIL east perimeter collision"); Application.Quit(); return; }
                     SmokeTeleport(new Vector3(-3f, -3f, 4f)); GuardPlayerBounds();
                     if (playerObject.transform.position.x < .3f || playerObject.transform.position.y < -1f) { Debug.LogError("ZR_SMOKE FAIL out-of-bounds recovery"); Application.Quit(); return; }
+                    SmokeTeleport(new Vector3(74.35f, 0f, 39.55f)); controller.Move(Vector3.forward * 2.3f);
+                    if (playerObject.transform.position.z > 40.3f) { Debug.LogError("ZR_SMOKE FAIL living/bedroom wall collision"); Application.Quit(); return; }
+                    Debug.Log("ZR_SMOKE living/bedroom wall collision PASS");
                     SmokeTeleport(new Vector3(2.2f, 0f, 4.2f)); smokeBoundaryTested = true;
                     Debug.Log("ZR_SMOKE solid boundary and recovery PASS");
                 }
