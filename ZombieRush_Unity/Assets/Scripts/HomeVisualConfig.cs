@@ -7,6 +7,11 @@ public sealed class HomeVisualConfig : ScriptableObject
     public GameObject bed;
     public GameObject fridge;
     public GameObject coffeeTable;
+    public GameObject garageDrill;
+    public GameObject garageHammer;
+    public GameObject garageWrench;
+    public GameObject garagePliers;
+    public GameObject garageSaw;
 }
 
 #if UNITY_EDITOR
@@ -37,6 +42,12 @@ internal static class HomeVisualConfigSetup
         changed |= SetIfAvailable(ref config.bed, "(Prb)DoubleBed.prefab");
         changed |= SetIfAvailable(ref config.fridge, "(Prb)Fridge.prefab");
         changed |= SetIfAvailable(ref config.coffeeTable, "(Prb)CoffeTable.prefab");
+        const string tools = "Assets/Workplace Tools/Prefabs/";
+        changed |= SetIfAvailable(ref config.garageDrill, tools, "Drill.prefab");
+        changed |= SetIfAvailable(ref config.garageHammer, tools, "Hammer_01.prefab");
+        changed |= SetIfAvailable(ref config.garageWrench, tools, "Wrench_Open.prefab");
+        changed |= SetIfAvailable(ref config.garagePliers, tools, "Pliers.prefab");
+        changed |= SetIfAvailable(ref config.garageSaw, tools, "Saw.prefab");
         if (changed)
         {
             UnityEditor.EditorUtility.SetDirty(config);
@@ -47,8 +58,13 @@ internal static class HomeVisualConfigSetup
 
     private static bool SetIfAvailable(ref GameObject field, string filename)
     {
+        return SetIfAvailable(ref field, PackPath, filename);
+    }
+
+    private static bool SetIfAvailable(ref GameObject field, string folder, string filename)
+    {
         if (field != null) return false;
-        GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(PackPath + filename);
+        GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(folder + filename);
         if (prefab == null) return false;
         field = prefab;
         return true;

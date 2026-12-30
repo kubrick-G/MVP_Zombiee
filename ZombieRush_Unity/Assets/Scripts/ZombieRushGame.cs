@@ -297,8 +297,7 @@ public class ZombieRushGame : MonoBehaviour
         MakeCube("GarageFrontWall", new Vector3(88f, 1.35f, 36.1f), new Vector3(8.2f, 2.7f, .16f), garageWall);
         MakeCube("GarageFloor", new Vector3(88f, .015f, 40.5f), new Vector3(8.2f, .04f, 8.8f), new Color(.29f, .3f, .29f));
         DecorCube("GarageInteriorCeiling", new Vector3(88f, 2.75f, 40.5f), new Vector3(8.1f, .08f, 8.7f), new Color(.65f, .65f, .62f));
-        MakeCube("GarageWorkbench", new Vector3(91.25f, .46f, 42.3f), new Vector3(.65f, .92f, 1.9f), new Color(.27f, .25f, .21f));
-        DecorCube("GarageToolCabinet", new Vector3(91.5f, 1.4f, 39.8f), new Vector3(.36f, 1.1f, 1.05f), new Color(.3f, .34f, .34f));
+        BuildGarageEquipment();
         GameObject garageLamp = new GameObject("GarageInteriorLight"); garageLamp.transform.SetParent(transform);
         garageLamp.transform.position = new Vector3(88f, 2.35f, 40.5f);
         Light garageLight = garageLamp.AddComponent<Light>(); garageLight.type = LightType.Point;
@@ -318,6 +317,70 @@ public class ZombieRushGame : MonoBehaviour
         RoofPanel("GarageRoofLeft", new Vector3(85.83f, 3.55f, 40.4f), new Vector3(4.9f, .2f, 9.45f), 21f, false, charcoal);
         RoofPanel("GarageRoofRight", new Vector3(90.17f, 3.55f, 40.4f), new Vector3(4.9f, .2f, 9.45f), -21f, false, charcoal);
         DecorCube("GarageDriveway", new Vector3(88f, .01f, 32.2f), new Vector3(7.2f, .02f, 6.8f), new Color(.31f, .32f, .31f));
+    }
+
+    private void BuildGarageEquipment()
+    {
+        Color steel = new Color(.29f, .34f, .36f);
+        Color wood = new Color(.32f, .24f, .17f);
+        Color rubber = new Color(.075f, .08f, .08f);
+        Color red = new Color(.5f, .12f, .1f);
+        // Work surface and pegboard sit against the east wall, away from the door.
+        MakeCube("GarageWorkbenchTop", new Vector3(91.25f, .89f, 42.3f), new Vector3(.85f, .11f, 2.15f), wood);
+        foreach (float z in new[] { 41.43f, 43.17f })
+            foreach (float x in new[] { 90.94f, 91.57f })
+                DecorCube("GarageBenchLeg", new Vector3(x, .43f, z), new Vector3(.08f, .86f, .08f), steel);
+        DecorCube("GaragePegboard", new Vector3(91.95f, 1.75f, 42.3f), new Vector3(.07f, 1.18f, 2.2f), wood * .77f);
+        for (float z = 41.35f; z < 43.35f; z += .22f)
+            for (float y = 1.35f; y < 2.25f; y += .22f)
+                DecorCube("PegHole", new Vector3(91.89f, y, z), new Vector3(.012f, .025f, .025f), new Color(.1f, .095f, .08f));
+        MakeCube("GarageToolbox", new Vector3(91.14f, 1.07f, 41.65f), new Vector3(.48f, .28f, .58f), red);
+        DecorCube("ToolboxHandle", new Vector3(91.14f, 1.25f, 41.65f), new Vector3(.1f, .07f, .25f), steel);
+        DecorCube("ToolboxLatch", new Vector3(90.88f, 1.11f, 41.65f), new Vector3(.035f, .07f, .09f), steel);
+
+        HomeVisualConfig tools = Resources.Load<HomeVisualConfig>("HomeVisualConfig");
+        if (tools != null)
+        {
+            // Keep hand tools on the bench where they can be seen without
+            // obstructing the inner door or the walkable center of the garage.
+            PlaceHomeVisual(tools.garageDrill, "GarageDrillModel", new Vector3(91.25f, .95f, 42.14f), .38f, 90f);
+            PlaceHomeVisual(tools.garageHammer, "GarageHammerModel", new Vector3(91.22f, .95f, 42.58f), .33f, 40f);
+            PlaceHomeVisual(tools.garageWrench, "GarageWrenchModel", new Vector3(91.22f, .95f, 42.92f), .29f, 25f);
+            PlaceHomeVisual(tools.garagePliers, "GaragePliersModel", new Vector3(91.54f, .95f, 42.76f), .22f, 15f);
+            PlaceHomeVisual(tools.garageSaw, "GarageSawModel", new Vector3(91.16f, .95f, 43.17f), .4f, 60f);
+        }
+
+        // Upright shelving and supplies occupy the back corner, not the walkway.
+        for (float y = .35f; y <= 1.75f; y += .7f)
+            MakeCube("GarageStorageShelf", new Vector3(85.65f, y, 44.3f), new Vector3(2.1f, .09f, .62f), steel);
+        foreach (float x in new[] { 84.66f, 86.64f })
+            foreach (float z in new[] { 44.03f, 44.57f })
+                DecorCube("GarageShelfPost", new Vector3(x, .98f, z), new Vector3(.065f, 1.93f, .065f), steel);
+        DecorCube("GarageSupplyBox", new Vector3(85.2f, .68f, 44.3f), new Vector3(.66f, .52f, .48f), new Color(.34f, .3f, .22f));
+        DecorCube("GarageSupplyBox", new Vector3(86.12f, .67f, 44.3f), new Vector3(.54f, .5f, .46f), new Color(.29f, .27f, .23f));
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject tire = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            tire.name = "GarageSpareTire"; tire.transform.SetParent(transform);
+            tire.transform.position = new Vector3(88.15f, .13f + i * .24f, 44.0f);
+            tire.transform.localScale = new Vector3(.86f, .115f, .86f);
+            tire.GetComponent<Renderer>().material.color = rubber;
+            Destroy(tire.GetComponent<Collider>());
+            DecorCube("GarageTireHub", new Vector3(88.15f, .255f + i * .24f, 44.0f), new Vector3(.24f, .012f, .24f), steel);
+        }
+        // A fire extinguisher and folded ladder finish the corner without
+        // obstructing the 1.4 m connector or the open garage floor.
+        GameObject extinguisher = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        extinguisher.name = "GarageFireExtinguisher"; extinguisher.transform.SetParent(transform);
+        extinguisher.transform.position = new Vector3(85f, .36f, 39.35f);
+        extinguisher.transform.localScale = new Vector3(.22f, .3f, .22f);
+        extinguisher.GetComponent<Renderer>().material.color = red;
+        Destroy(extinguisher.GetComponent<Collider>());
+        DecorCube("ExtinguisherHandle", new Vector3(85f, .73f, 39.35f), new Vector3(.23f, .06f, .07f), steel);
+        foreach (float x in new[] { 89.48f, 89.98f })
+            DecorCube("GarageLadderRail", new Vector3(x, 1.05f, 44.55f), new Vector3(.055f, 1.92f, .06f), steel);
+        for (float y = .3f; y < 1.9f; y += .32f)
+            DecorCube("GarageLadderRung", new Vector3(89.73f, y, 44.55f), new Vector3(.5f, .045f, .06f), steel);
     }
 
     private void BuildHomeInteriorDetails()
@@ -460,6 +523,10 @@ public class ZombieRushGame : MonoBehaviour
         if (transform.Find("GarageFloor") == null || transform.Find("GarageInteriorCeiling") == null ||
             transform.Find("GaragePassageFloor") == null || transform.Find("GarageFrontWall") == null)
             Debug.LogError("ZR_SMOKE FAIL accessible garage shell missing");
+        HomeVisualConfig garageVisuals = Resources.Load<HomeVisualConfig>("HomeVisualConfig");
+        if (garageVisuals != null && garageVisuals.garageDrill != null &&
+            transform.Find("GarageDrillModel") == null)
+            Debug.LogError("ZR_SMOKE FAIL garage drill model missing");
         Transform fridgeCollider = transform.Find("KitchenFridge");
         if (fridgeCollider == null || fridgeCollider.GetComponent<Collider>() == null)
             Debug.LogError("ZR_SMOKE FAIL fridge collision missing");

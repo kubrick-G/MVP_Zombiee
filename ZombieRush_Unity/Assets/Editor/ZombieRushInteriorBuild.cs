@@ -25,10 +25,11 @@ internal static class ZombieRushInteriorBuild
             return;
         }
 
-        File.Move(RequestPath, RequestPath + ".started");
-        string output = Path.Combine(ProjectPath, "BuildOutput_InteriorLayout", "ZombieRush_Unity.exe");
+        File.Move(RequestPath, RequestPath + "." + DateTime.UtcNow.Ticks + ".started");
+        string output = Path.Combine(ProjectPath, "BuildOutput_GarageTools", "ZombieRush_Unity.exe");
         try
         {
+            WorkplaceToolsMaterialSetup.ConvertMaterials();
             var scenes = Array.FindAll(EditorBuildSettings.scenes, scene => scene.enabled);
             string[] scenePaths = Array.ConvertAll(scenes, scene => scene.path);
             if (scenePaths.Length == 0) throw new InvalidOperationException("No enabled build scenes");
@@ -41,12 +42,12 @@ internal static class ZombieRushInteriorBuild
             });
             string result = $"{report.summary.result}; errors={report.summary.totalErrors}; warnings={report.summary.totalWarnings}; output={output}";
             File.WriteAllText(ResultPath, result);
-            Debug.Log("Zombie Rush interior asset build: " + result);
+            Debug.Log("Zombie Rush garage tools build: " + result);
         }
         catch (Exception error)
         {
             File.WriteAllText(ResultPath, error.ToString());
-            Debug.LogError("Zombie Rush interior asset build failed: " + error);
+            Debug.LogError("Zombie Rush garage tools build failed: " + error);
         }
     }
 }
