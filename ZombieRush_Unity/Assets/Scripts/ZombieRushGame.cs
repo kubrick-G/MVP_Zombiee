@@ -243,8 +243,8 @@ public class ZombieRushGame : MonoBehaviour
         DecorCube("PorchStep", new Vector3(77.5f, .08f, 34.55f), new Vector3(3f, .16f, .72f), brick);
         foreach (float x in new[] { 73.75f, 76.05f, 78.95f, 81.25f })
         {
-            DecorCube("PorchColumn", new Vector3(x, 1.67f, 34.93f), new Vector3(.17f, 2.65f, .17f), trim);
-            DecorCube("PorchColumnBase", new Vector3(x, .4f, 34.93f), new Vector3(.3f, .37f, .3f), trim);
+            MakeCube("PorchColumn", new Vector3(x, 1.67f, 34.93f), new Vector3(.17f, 2.65f, .17f), trim);
+            MakeCube("PorchColumnBase", new Vector3(x, .4f, 34.93f), new Vector3(.3f, .37f, .3f), trim);
             DecorCube("PorchCapital", new Vector3(x, 2.98f, 34.93f), new Vector3(.34f, .15f, .34f), trim);
         }
 
@@ -329,7 +329,7 @@ public class ZombieRushGame : MonoBehaviour
         MakeCube("GarageWorkbenchTop", new Vector3(91.25f, .89f, 42.3f), new Vector3(.85f, .11f, 2.15f), wood);
         foreach (float z in new[] { 41.43f, 43.17f })
             foreach (float x in new[] { 90.94f, 91.57f })
-                DecorCube("GarageBenchLeg", new Vector3(x, .43f, z), new Vector3(.08f, .86f, .08f), steel);
+                MakeCube("GarageBenchLeg", new Vector3(x, .43f, z), new Vector3(.08f, .86f, .08f), steel);
         DecorCube("GaragePegboard", new Vector3(91.95f, 1.75f, 42.3f), new Vector3(.07f, 1.18f, 2.2f), wood * .77f);
         for (float z = 41.35f; z < 43.35f; z += .22f)
             for (float y = 1.35f; y < 2.25f; y += .22f)
@@ -355,7 +355,7 @@ public class ZombieRushGame : MonoBehaviour
             MakeCube("GarageStorageShelf", new Vector3(85.65f, y, 44.3f), new Vector3(2.1f, .09f, .62f), steel);
         foreach (float x in new[] { 84.66f, 86.64f })
             foreach (float z in new[] { 44.03f, 44.57f })
-                DecorCube("GarageShelfPost", new Vector3(x, .98f, z), new Vector3(.065f, 1.93f, .065f), steel);
+                MakeCube("GarageShelfPost", new Vector3(x, .98f, z), new Vector3(.065f, 1.93f, .065f), steel);
         DecorCube("GarageSupplyBox", new Vector3(85.2f, .68f, 44.3f), new Vector3(.66f, .52f, .48f), new Color(.34f, .3f, .22f));
         DecorCube("GarageSupplyBox", new Vector3(86.12f, .67f, 44.3f), new Vector3(.54f, .5f, .46f), new Color(.29f, .27f, .23f));
         for (int i = 0; i < 3; i++)
@@ -673,7 +673,7 @@ public class ZombieRushGame : MonoBehaviour
             DecorCube("TownPorchDeck", new Vector3(cx, .12f, front - .48f), new Vector3(porchWidth, .24f, .84f), wall * .62f);
             DecorCube("TownPorchCanopy", new Vector3(cx, 2.35f, front - .51f), new Vector3(porchWidth + .16f, .14f, 1.12f), roof);
             for (int side = -1; side <= 1; side += 2)
-                DecorCube("TownPorchColumn", new Vector3(cx + side * porchWidth * .43f, 1.26f, front - .92f), new Vector3(.12f, 2.18f, .12f), trim);
+                MakeCube("TownPorchColumn", new Vector3(cx + side * porchWidth * .43f, 1.26f, front - .92f), new Vector3(.12f, 2.18f, .12f), trim);
         }
         else
             DecorCube("TownDoorCanopy", new Vector3(cx, 2.3f, front - .42f), new Vector3(1.35f, .12f, .85f), roof);
@@ -1017,6 +1017,17 @@ public class ZombieRushGame : MonoBehaviour
                     SmokeTeleport(new Vector3(74.35f, 0f, 39.55f)); controller.Move(Vector3.forward * 2.3f);
                     if (playerObject.transform.position.z > 40.3f) { Debug.LogError("ZR_SMOKE FAIL living/bedroom wall collision"); Application.Quit(); return; }
                     Debug.Log("ZR_SMOKE living/bedroom wall collision PASS");
+                    SmokeTeleport(new Vector3(76.05f, 0f, 34.2f));
+                    for (int pillarStep = 0; pillarStep < 20; pillarStep++)
+                        controller.Move(Vector3.forward * .1f + Vector3.down * .01f);
+                    if (playerObject.transform.position.z > 34.7f)
+                    { Debug.LogError("ZR_SMOKE FAIL porch pillar collision at " + playerObject.transform.position); Application.Quit(); return; }
+                    SmokeTeleport(new Vector3(77.5f, 0f, 34.2f));
+                    for (int entryStep = 0; entryStep < 20; entryStep++)
+                        controller.Move(Vector3.forward * .1f + Vector3.down * .01f);
+                    if (playerObject.transform.position.z < 35.55f)
+                    { Debug.LogError("ZR_SMOKE FAIL porch entrance blocked by new pillars at " + playerObject.transform.position); Application.Quit(); return; }
+                    Debug.Log("ZR_SMOKE porch pillar solid and front entrance clear PASS");
                     SmokeTeleport(new Vector3(80f, 0f, 38.2f));
                     for (int garageStep = 0; garageStep < 40; garageStep++)
                         controller.Move(Vector3.right * .2f + Vector3.down * .01f);

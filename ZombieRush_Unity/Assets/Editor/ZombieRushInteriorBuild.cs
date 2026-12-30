@@ -26,7 +26,7 @@ internal static class ZombieRushInteriorBuild
         }
 
         File.Move(RequestPath, RequestPath + "." + DateTime.UtcNow.Ticks + ".started");
-        string output = Path.Combine(ProjectPath, "BuildOutput_GarageTools", "ZombieRush_Unity.exe");
+        string output = Path.Combine(ProjectPath, "BuildOutput_SolidPillars", "ZombieRush_Unity.exe");
         try
         {
             WorkplaceToolsMaterialSetup.ConvertMaterials();
