@@ -90,23 +90,25 @@ public class ZombieRushGame : MonoBehaviour
         bool previewFridge = System.Array.IndexOf(launchArgs, "-home-preview-fridge") >= 0;
         bool previewRoof = System.Array.IndexOf(launchArgs, "-home-preview-roof") >= 0;
         bool previewTown = System.Array.IndexOf(launchArgs, "-town-preview") >= 0;
-        if (previewLiving || previewKitchen || previewFridge || previewRoof || previewTown)
+        bool previewGarage = System.Array.IndexOf(launchArgs, "-home-preview-garage") >= 0;
+        if (previewLiving || previewKitchen || previewFridge || previewRoof || previewTown || previewGarage)
         {
             // Opt-in visual review of the furnished rooms, without a street traversal.
             BeginPlay();
             wakeTimer = 0f;
-            playerObject.transform.position = previewTown ? new Vector3(27f, .02f, 4.5f) :
+            playerObject.transform.position = previewGarage ? new Vector3(83f, .02f, 38.2f) :
+                previewTown ? new Vector3(27f, .02f, 4.5f) :
                 previewRoof ? new Vector3(69.8f, .02f, 32f) :
                 previewFridge ? new Vector3(78.2f, .02f, 41.5f) :
                 previewKitchen ? new Vector3(80.15f, .02f, 42.1f) : new Vector3(77.5f, .02f, 39.2f);
             lastSafePlayerPosition = playerObject.transform.position;
             playerCamera.transform.localPosition = new Vector3(0f, 1.62f, 0f);
-            yaw = previewTown ? 0f : previewRoof ? 48f : previewFridge ? 106f : previewKitchen ? 145f : -90f;
+            yaw = previewGarage ? 90f : previewTown ? 0f : previewRoof ? 48f : previewFridge ? 106f : previewKitchen ? 145f : -90f;
             pitch = previewTown ? -9f : previewRoof ? -12f : 0f;
             playerObject.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             homeReached = true;
-            objectiveText = previewTown ? "Review the closed town houses" : "Review the furnished home";
+            objectiveText = previewGarage ? "Review the accessible garage" : previewTown ? "Review the closed town houses" : "Review the furnished home";
             // Room lights are enough for review; the flashlight blows out the white fridge.
             Light previewFlashlight = playerCamera.GetComponent<Light>();
             if (previewFlashlight != null && !previewTown) previewFlashlight.enabled = false;
@@ -149,7 +151,10 @@ public class ZombieRushGame : MonoBehaviour
         MakeCube("HousePorch", new Vector3(77.5f, .065f, 35.55f), new Vector3(3.2f, .13f, 1f), new Color(.34f, .3f, .26f));
         Color homeSiding = new Color(.78f, .8f, .78f);
         MakeCube("HomeWestWall", new Vector3(73f, 1.4f, 40.5f), new Vector3(.2f, 2.8f, 9f), homeSiding);
-        MakeCube("HomeEastWall", new Vector3(82f, 1.4f, 40.5f), new Vector3(.2f, 2.8f, 9f), homeSiding);
+        // A 1.4 m opening at z=38.2 connects the living area to the garage.
+        MakeCube("HomeEastWallFront", new Vector3(82f, 1.4f, 36.75f), new Vector3(.2f, 2.8f, 1.5f), homeSiding);
+        MakeCube("HomeEastWallBack", new Vector3(82f, 1.4f, 41.95f), new Vector3(.2f, 2.8f, 6.1f), homeSiding);
+        MakeCube("HomeGarageDoorLintel", new Vector3(82f, 2.45f, 38.2f), new Vector3(.2f, .7f, 1.4f), homeSiding);
         MakeCube("HomeBackWall", new Vector3(77.5f, 1.4f, 45f), new Vector3(9.2f, 2.8f, .2f), homeSiding);
         MakeCube("HomeFrontWallLeft", new Vector3(74.75f, 1.4f, 36f), new Vector3(3.5f, 2.8f, .2f), homeSiding);
         MakeCube("HomeFrontWallRight", new Vector3(80.25f, 1.4f, 36f), new Vector3(3.5f, 2.8f, .2f), homeSiding);
@@ -212,7 +217,8 @@ public class ZombieRushGame : MonoBehaviour
         DecorCube("HomeBrickBaseFrontLeft", new Vector3(74.75f, .17f, 35.82f), new Vector3(3.5f, .34f, .27f), brick);
         DecorCube("HomeBrickBaseFrontRight", new Vector3(80.25f, .17f, 35.82f), new Vector3(3.5f, .34f, .27f), brick);
         DecorCube("HomeBrickBaseWest", new Vector3(72.86f, .17f, 40.5f), new Vector3(.28f, .34f, 9.1f), brick);
-        DecorCube("HomeBrickBaseEast", new Vector3(82.14f, .17f, 40.5f), new Vector3(.28f, .34f, 9.1f), brick);
+        DecorCube("HomeBrickBaseEastFront", new Vector3(82.14f, .17f, 36.75f), new Vector3(.28f, .34f, 1.5f), brick);
+        DecorCube("HomeBrickBaseEastBack", new Vector3(82.14f, .17f, 41.95f), new Vector3(.28f, .34f, 6.1f), brick);
         for (float x = 73.2f; x < 82f; x += .48f)
         {
             if (x < 75.58f || x > 79.42f)
@@ -221,7 +227,8 @@ public class ZombieRushGame : MonoBehaviour
         for (float z = 36.2f; z < 44.8f; z += .55f)
         {
             DecorCube("HomeSideBatten", new Vector3(72.85f, 1.65f, z), new Vector3(.04f, 2.25f, .04f), trim);
-            DecorCube("HomeSideBatten", new Vector3(82.15f, 1.65f, z), new Vector3(.04f, 2.25f, .04f), trim);
+            if (z < 37.5f || z > 38.9f)
+                DecorCube("HomeSideBatten", new Vector3(82.15f, 1.65f, z), new Vector3(.04f, 2.25f, .04f), trim);
         }
 
         // The reference's tall black-trim windows and an open but visible front door.
@@ -271,12 +278,32 @@ public class ZombieRushGame : MonoBehaviour
             DecorCube("HomeGableSideSoffit", new Vector3(x, 2.96f, 37.1f), new Vector3(.2f, .14f, 5.2f), trim);
         HouseWindow(77.5f, 34.64f, .75f, .72f, glass, trim, 3.92f);
 
-        // A recessed connecting bay ties the house and garage into one silhouette.
-        MakeCube("HouseGarageConnector", new Vector3(83f, 1.35f, 40.5f), new Vector3(2.15f, 2.7f, 8.8f), siding);
+        // A narrow enclosed passage replaces the former solid connector block.
+        MakeCube("ConnectorFrontWall", new Vector3(83f, 1.35f, 36.1f), new Vector3(2.15f, 2.7f, .16f), siding);
+        MakeCube("ConnectorBackWall", new Vector3(83f, 1.35f, 44.9f), new Vector3(2.15f, 2.7f, .16f), siding);
+        MakeCube("GaragePassageNorthWall", new Vector3(83f, 1.35f, 37.5f), new Vector3(2.15f, 2.7f, .16f), siding);
+        MakeCube("GaragePassageSouthWall", new Vector3(83f, 1.35f, 38.9f), new Vector3(2.15f, 2.7f, .16f), siding);
+        MakeCube("GaragePassageFloor", new Vector3(83f, .015f, 38.2f), new Vector3(2.15f, .04f, 1.4f), new Color(.33f, .32f, .29f));
+        DecorCube("GaragePassageCeiling", new Vector3(83f, 2.71f, 38.2f), new Vector3(2.15f, .08f, 1.4f), trim);
         DecorCube("ConnectorBrickBase", new Vector3(83f, .18f, 35.99f), new Vector3(2.15f, .36f, .28f), brick);
         HouseWindow(83f, 35.87f, .85f, 1.12f, glass, trim);
-        // Attached garage: a separate gabled volume with a paneled closed door.
-        MakeCube("GarageBody", new Vector3(88f, 1.35f, 40.5f), new Vector3(8.2f, 2.7f, 8.8f), siding);
+        // The garage is a real room. Only its inner west wall has a walkable door.
+        Color garageWall = new Color(.55f, .56f, .54f);
+        MakeCube("GarageWestWallFront", new Vector3(84f, 1.35f, 36.8f), new Vector3(.16f, 2.7f, 1.4f), garageWall);
+        MakeCube("GarageWestWallBack", new Vector3(84f, 1.35f, 41.9f), new Vector3(.16f, 2.7f, 6f), garageWall);
+        MakeCube("GarageInnerDoorLintel", new Vector3(84f, 2.4f, 38.2f), new Vector3(.16f, .6f, 1.4f), garageWall);
+        MakeCube("GarageEastWall", new Vector3(92.1f, 1.35f, 40.5f), new Vector3(.16f, 2.7f, 8.8f), garageWall);
+        MakeCube("GarageBackWall", new Vector3(88f, 1.35f, 44.9f), new Vector3(8.2f, 2.7f, .16f), garageWall);
+        MakeCube("GarageFrontWall", new Vector3(88f, 1.35f, 36.1f), new Vector3(8.2f, 2.7f, .16f), garageWall);
+        MakeCube("GarageFloor", new Vector3(88f, .015f, 40.5f), new Vector3(8.2f, .04f, 8.8f), new Color(.29f, .3f, .29f));
+        DecorCube("GarageInteriorCeiling", new Vector3(88f, 2.75f, 40.5f), new Vector3(8.1f, .08f, 8.7f), new Color(.65f, .65f, .62f));
+        MakeCube("GarageWorkbench", new Vector3(91.25f, .46f, 42.3f), new Vector3(.65f, .92f, 1.9f), new Color(.27f, .25f, .21f));
+        DecorCube("GarageToolCabinet", new Vector3(91.5f, 1.4f, 39.8f), new Vector3(.36f, 1.1f, 1.05f), new Color(.3f, .34f, .34f));
+        GameObject garageLamp = new GameObject("GarageInteriorLight"); garageLamp.transform.SetParent(transform);
+        garageLamp.transform.position = new Vector3(88f, 2.35f, 40.5f);
+        Light garageLight = garageLamp.AddComponent<Light>(); garageLight.type = LightType.Point;
+        garageLight.range = 9f; garageLight.intensity = 1.35f; garageLight.color = new Color(.9f, .83f, .7f);
+        // Street-facing garage door stays visually closed and collision-solid.
         DecorCube("GarageBrickBase", new Vector3(88f, .18f, 35.99f), new Vector3(8.25f, .36f, .28f), brick);
         DecorCube("GarageDoor", new Vector3(88f, 1.42f, 35.91f), new Vector3(6.75f, 2.28f, .08f), charcoal);
         for (int i = 0; i < 5; i++)
@@ -430,6 +457,9 @@ public class ZombieRushGame : MonoBehaviour
         Transform partition = transform.Find("LivingBedroomPartition");
         if (partition == null || partition.GetComponent<Collider>() == null)
             Debug.LogError("ZR_SMOKE FAIL living/bedroom partition missing");
+        if (transform.Find("GarageFloor") == null || transform.Find("GarageInteriorCeiling") == null ||
+            transform.Find("GaragePassageFloor") == null || transform.Find("GarageFrontWall") == null)
+            Debug.LogError("ZR_SMOKE FAIL accessible garage shell missing");
         Transform fridgeCollider = transform.Find("KitchenFridge");
         if (fridgeCollider == null || fridgeCollider.GetComponent<Collider>() == null)
             Debug.LogError("ZR_SMOKE FAIL fridge collision missing");
@@ -920,6 +950,23 @@ public class ZombieRushGame : MonoBehaviour
                     SmokeTeleport(new Vector3(74.35f, 0f, 39.55f)); controller.Move(Vector3.forward * 2.3f);
                     if (playerObject.transform.position.z > 40.3f) { Debug.LogError("ZR_SMOKE FAIL living/bedroom wall collision"); Application.Quit(); return; }
                     Debug.Log("ZR_SMOKE living/bedroom wall collision PASS");
+                    SmokeTeleport(new Vector3(80f, 0f, 38.2f));
+                    for (int garageStep = 0; garageStep < 40; garageStep++)
+                        controller.Move(Vector3.right * .2f + Vector3.down * .01f);
+                    if (playerObject.transform.position.x < 86.5f)
+                    {
+                        RaycastHit garageHit;
+                        string hitName = Physics.Raycast(playerObject.transform.position + Vector3.up, Vector3.right, out garageHit, 3f)
+                            ? garageHit.collider.name + " at " + garageHit.point : "none";
+                        string nearby = "";
+                        foreach (Collider candidate in Physics.OverlapSphere(new Vector3(84.8f, .9f, 38.2f), 1f))
+                            nearby += candidate.name + ",";
+                        Debug.LogError("ZR_SMOKE FAIL garage passage blocked at " + playerObject.transform.position + "; raycast=" + hitName + "; nearby=" + nearby);
+                        Application.Quit(); return;
+                    }
+                    SmokeTeleport(new Vector3(88f, 0f, 37.4f)); controller.Move(Vector3.back * 3f);
+                    if (playerObject.transform.position.z < 36.3f) { Debug.LogError("ZR_SMOKE FAIL garage front not sealed"); Application.Quit(); return; }
+                    Debug.Log("ZR_SMOKE accessible garage and closed street door PASS");
                     SmokeTeleport(new Vector3(2.2f, 0f, 4.2f)); smokeBoundaryTested = true;
                     Debug.Log("ZR_SMOKE solid boundary and recovery PASS");
                 }
