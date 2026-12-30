@@ -157,13 +157,13 @@ public class ZombieRushGame : MonoBehaviour
         BuildReferenceHouseExterior();
         // An opaque, flat interior ceiling keeps the pitched roof out of sight indoors.
         DecorCube("HomeInteriorCeiling", new Vector3(77.5f, 2.75f, 40.5f), new Vector3(8.8f, .08f, 8.8f), new Color(.76f, .75f, .71f));
-        MakeCube("BedroomWallFront", new Vector3(75.7f, 1.25f, 40.15f), new Vector3(.16f, 2.5f, .9f), new Color(.46f, .42f, .37f));
-        MakeCube("BedroomWallBack", new Vector3(75.7f, 1.25f, 43.65f), new Vector3(.16f, 2.5f, 2.7f), new Color(.46f, .42f, .37f));
-        // Close the direct sightline from the living room to the bed. The existing
-        // framed opening in BedroomWallFront/Back remains the bedroom entrance.
-        MakeCube("LivingBedroomPartition", new Vector3(74.35f, 1.35f, 40.6f), new Vector3(2.5f, 2.7f, .16f), new Color(.73f, .72f, .68f));
-        MakeCube("KitchenWallFront", new Vector3(79.3f, 1.25f, 40.15f), new Vector3(.16f, 2.5f, .9f), new Color(.46f, .42f, .37f));
-        MakeCube("KitchenWallBack", new Vector3(79.3f, 1.25f, 43.65f), new Vector3(.16f, 2.5f, 2.7f), new Color(.46f, .42f, .37f));
+        Color roomWall = new Color(.73f, .72f, .68f);
+        // The living/bedroom wall meets the side doorway at one flush corner.
+        // The former BedroomWallFront projected into the living room, so remove it.
+        MakeCube("LivingBedroomPartition", new Vector3(74.4f, 1.35f, 40.6f), new Vector3(2.6f, 2.7f, .16f), roomWall);
+        MakeCube("BedroomWallBack", new Vector3(75.7f, 1.35f, 43.65f), new Vector3(.16f, 2.7f, 2.7f), roomWall);
+        MakeCube("KitchenWallFront", new Vector3(79.3f, 1.35f, 40.15f), new Vector3(.16f, 2.7f, .9f), roomWall);
+        MakeCube("KitchenWallBack", new Vector3(79.3f, 1.35f, 43.65f), new Vector3(.16f, 2.7f, 2.7f), roomWall);
         MakeCube("LivingRoomSofa", new Vector3(74f, .45f, 38.3f), new Vector3(.75f, .9f, 1.65f), new Color(.27f, .32f, .31f));
         MakeCube("LivingRoomTable", new Vector3(75.35f, .24f, 38.3f), new Vector3(.6f, .48f, .85f), new Color(.31f, .23f, .17f));
         MakeCube("BedroomBed", new Vector3(74.25f, .27f, 43.6f), new Vector3(1.7f, .54f, 2f), new Color(.35f, .31f, .32f));
@@ -307,9 +307,17 @@ public class ZombieRushGame : MonoBehaviour
             DecorCube("InteriorSkirting", new Vector3(x, .12f, 40.5f), new Vector3(.1f, .2f, 8.7f), pale);
         foreach (float x in new[] { 75.7f, 79.3f })
         {
-            DecorCube("RoomDoorHead", new Vector3(x, 2.3f, 41.45f), new Vector3(.2f, .13f, 1.85f), pale);
-            DecorCube("RoomDoorJamb", new Vector3(x, 1.18f, 40.5f), new Vector3(.2f, 2.3f, .12f), pale);
-            DecorCube("RoomDoorJamb", new Vector3(x, 1.18f, 42.35f), new Vector3(.2f, 2.3f, .12f), pale);
+            float frontJamb = x < 77f ? 40.68f : 40.5f;
+            float doorCenter = (frontJamb + 42.35f) * .5f;
+            float doorWidth = 42.35f - frontJamb;
+            DecorCube("RoomDoorLintel", new Vector3(x, 2.53f, doorCenter), new Vector3(.16f, .34f, doorWidth), new Color(.73f, .72f, .68f));
+            if (x > 77f)
+            {
+                // The bedroom's wall and doorway are flush; the kitchen keeps its trim.
+                DecorCube("RoomDoorHead", new Vector3(x, 2.3f, doorCenter), new Vector3(.2f, .13f, doorWidth), pale);
+                DecorCube("RoomDoorJamb", new Vector3(x, 1.18f, frontJamb), new Vector3(.2f, 2.3f, .12f), pale);
+                DecorCube("RoomDoorJamb", new Vector3(x, 1.18f, 42.35f), new Vector3(.2f, 2.3f, .12f), pale);
+            }
         }
 
         // Living room: couch, cushions, low table, carpet, and a framed photo.
